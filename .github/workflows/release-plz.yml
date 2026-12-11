@@ -5,6 +5,8 @@ on:
     branches:
       - main
 
+permissions: {}
+
 jobs:
   release-plz-release:
     name: Release-plz release
@@ -12,17 +14,20 @@ jobs:
     if: ${{ github.repository_owner == 'rust-lang' }}
     environment: publish
     permissions:
-      contents: write
-      id-token: write
+      contents: write # Required by `release-plz/action` to push tags and create releases.
+      id-token: write # Required by `release-plz/action` to obtain an OIDC token.
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
+          persist-credentials: false
       - name: Install Rust toolchain
-        uses: dtolnay/rust-toolchain@stable
+        run: rustup install ${TOOLCHAIN} && rustup default ${TOOLCHAIN}
+        env:
+          TOOLCHAIN: stable
       - name: Run release-plz
-        uses: release-plz/action@v0.5
+        uses: release-plz/action@9e6a522cd311cdbedafbbb111a9aa82d2f97f90b # v0.5.149
         with:
           command: release
         env:
@@ -33,20 +38,23 @@ jobs:
     runs-on: ubuntu-latest
     if: ${{ github.repository_owner == 'rust-lang' }}
     permissions:
-      pull-requests: write
-      contents: write
+      pull-requests: write # Required by `release-plz/action` to create and update pull requests.
+      contents: write # Required by `release-plz/action` to push to the pull request branch.
     concurrency:
       group: release-plz-${{ github.ref }}
       cancel-in-progress: false
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
+          persist-credentials: false
       - name: Install Rust toolchain
-        uses: dtolnay/rust-toolchain@stable
+        run: rustup install ${TOOLCHAIN} && rustup default ${TOOLCHAIN}
+        env:
+          TOOLCHAIN: stable
       - name: Run release-plz
-        uses: release-plz/action@v0.5
+        uses: release-plz/action@9e6a522cd311cdbedafbbb111a9aa82d2f97f90b # v0.5.149
         with:
           command: release-pr
         env:
