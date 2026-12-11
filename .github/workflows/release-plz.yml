@@ -38,7 +38,7 @@ jobs:
     runs-on: ubuntu-latest
     if: ${{ github.repository_owner == 'rust-lang' }}
     permissions:
-      pull-requests: write
+      pull-requests: write # Required by `release-plz/action` to create and update pull requests.
       contents: write # Required by `release-plz/action` to push to the pull request branch.
     concurrency:
       group: release-plz-${{ github.ref }}
