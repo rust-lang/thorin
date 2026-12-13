@@ -19,11 +19,13 @@
 # RUN: thorin -e %t.o -o %t-nogc.dwp
 # llvm-dwarfdump exits non-zero because .debug_ranges is not in the .dwp,
 # making the sec_offset values unresolvable. Ignore that exit code.
-# RUN: (llvm-dwarfdump -v %t-nogc.dwp 2>/dev/null || true) | FileCheck --check-prefixes=CHECK,NOGC %s
+# RUN: llvm-dwarfdump -v %t-nogc.dwp > %t-nogc.txt 2>/dev/null || true
+# RUN: FileCheck --check-prefixes=CHECK,NOGC %s < %t-nogc.txt
 
 # With garbage collection the dead subprograms should be removed.
 # RUN: thorin --gc -e %t.o -o %t-gc.dwp
-# RUN: (llvm-dwarfdump -v %t-gc.dwp 2>/dev/null || true) | FileCheck --check-prefixes=CHECK,GC %s
+# RUN: llvm-dwarfdump -v %t-gc.dwp > %t-gc.txt 2>/dev/null || true
+# RUN: FileCheck --check-prefixes=CHECK,GC %s < %t-gc.txt
 
 # CHECK:        .debug_info.dwo contents:
 # CHECK:        DW_TAG_compile_unit
